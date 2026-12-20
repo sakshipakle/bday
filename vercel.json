@@ -1,8 +1,14 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": ".",
   "rewrites": [
     {
       "source": "/photos/:path*",
       "destination": "/public/photos/:path*"
+    },
+    {
+      "source": "/((?!photos/|public/).*)",
+      "destination": "/index.html"
     }
   ]
 }
