@@ -49,7 +49,7 @@ const CONFIG = {
   ],
   finalWishText:
     "May all the good things you've been waiting for finally find you this year, Shrushti Ji!",
-  audioUrl: "", // Optional MP3 override, e.g. "assets/song.mp3"
+  audioUrl: "", // Optional MP3 override, e.g. "/audio/bgm.mp3" (stored in public/audio/bgm.mp3)
   giftTitles: [
     { title: "Gift 1", subtitle: "Card & Cake" },
     { title: "Gift 2", subtitle: "Memories" },
@@ -63,7 +63,9 @@ const CONFIG = {
 const AudioEngine = (() => {
   let ctx = null;
   let enabled = true;
-  let started = false;
+  let musicRunning = false;
+  let mp3Failed = false;
+  let mp3ListenerAttached = false;
   let melodyTimer = null;
   let noteStep = 0;
 
@@ -85,25 +87,38 @@ const AudioEngine = (() => {
   ];
 
   const mp3El = () => document.getElementById("bg-audio");
-  const hasCustomMp3 = () => Boolean((CONFIG.audioUrl || "").trim());
+  const getAudioUrl = () => (CONFIG.audioUrl || "").trim();
+  const shouldUseMp3 = () => Boolean(getAudioUrl()) && !mp3Failed;
 
-  const ensureContext = () => {
+  const ensureContext = async () => {
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       ctx = new AudioCtx();
     }
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx.state === "suspended") {
+      try {
+        await ctx.resume();
+      } catch (err) {
+        console.warn("[Audio] Could not resume AudioContext yet:", err);
+      }
+    }
     return ctx;
   };
 
   const playTone = (freq, startOffset, duration, type = "sine", volume = 0.08, slideTo = null) => {
     if (!enabled) return;
-    const audio = ensureContext();
-    if (!audio) return;
-    const now = audio.currentTime + startOffset;
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      ctx = new AudioCtx();
+    }
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
     if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
@@ -111,7 +126,7 @@ const AudioEngine = (() => {
     gain.gain.linearRampToValueAtTime(volume, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(audio.destination);
+    gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + duration + 0.03);
   };
@@ -121,50 +136,111 @@ const AudioEngine = (() => {
       clearTimeout(melodyTimer);
       melodyTimer = null;
     }
+    musicRunning = false;
     const el = mp3El();
     if (el && !el.paused) el.pause();
   };
 
-  const runNextNote = () => {
-    if (!enabled || hasCustomMp3()) return;
-    const item = melody[noteStep % melody.length];
-    noteStep += 1;
-    if (item.f > 0) {
-      playTone(item.f, 0, item.d * 1.15, "sine", 0.024);
-      playTone(item.f * 2, 0, item.d * 0.65, "triangle", 0.007);
+  const startChimeLoop = async () => {
+    if (!enabled || melodyTimer) return;
+    const audio = await ensureContext();
+    if (!enabled || !audio) return;
+    if (audio.state !== "running") {
+      // Wait for next user gesture if still blocked by browser autoplay policy
+      musicRunning = false;
+      return;
     }
-    melodyTimer = setTimeout(runNextNote, Math.round(item.d * 1000));
+    musicRunning = true;
+
+    const runNextNote = () => {
+      if (!enabled || shouldUseMp3()) {
+        melodyTimer = null;
+        return;
+      }
+      const item = melody[noteStep % melody.length];
+      noteStep += 1;
+      if (item.f > 0) {
+        playTone(item.f, 0, item.d * 1.15, "sine", 0.032);
+        playTone(item.f * 2, 0, item.d * 0.65, "triangle", 0.01);
+      }
+      melodyTimer = setTimeout(runNextNote, Math.round(item.d * 1000));
+    };
+
+    runNextNote();
   };
 
-  const startMusicIfReady = () => {
-    if (!enabled || started) return;
-    started = true;
-    if (hasCustomMp3()) {
+  const fallbackToChimes = async (reason) => {
+    if (mp3Failed) return;
+    mp3Failed = true;
+    console.warn(
+      `[Audio] Custom MP3 (${getAudioUrl()}) failed to load/play — falling back to built-in Web Audio chime loop.`,
+      reason || ""
+    );
+    const el = mp3El();
+    if (el && !el.paused) el.pause();
+    if (enabled) {
+      await startChimeLoop();
+    }
+  };
+
+  const attachMp3ErrorListener = (el) => {
+    if (mp3ListenerAttached || !el) return;
+    mp3ListenerAttached = true;
+    el.addEventListener("error", () => {
+      if (getAudioUrl()) fallbackToChimes("Audio element error event");
+    });
+  };
+
+  const startMusic = async () => {
+    if (!enabled) return;
+    if (shouldUseMp3()) {
       const el = mp3El();
       if (el) {
-        el.src = CONFIG.audioUrl.trim();
-        el.volume = 0.35;
-        el.play().catch(() => {
-          started = false;
-        });
+        attachMp3ErrorListener(el);
+        const targetSrc = getAudioUrl();
+        if (!el.getAttribute("src") || el.getAttribute("src") !== targetSrc) {
+          el.setAttribute("src", targetSrc);
+        }
+        el.volume = 0.38;
+        el.loop = true;
+        if (el.paused) {
+          try {
+            await el.play();
+            musicRunning = true;
+            return;
+          } catch (err) {
+            // Autoplay block vs missing/invalid MP3 source
+            if (err && err.name === "NotAllowedError") {
+              musicRunning = false;
+              return;
+            }
+            await fallbackToChimes(err);
+            return;
+          }
+        }
+        musicRunning = true;
+        return;
       }
-    } else {
-      ensureContext();
-      runNextNote();
     }
+    await startChimeLoop();
   };
 
   return {
-    unlock: () => startMusicIfReady(),
-    toggle: () => {
+    isEnabled: () => enabled,
+    isRunning: () => musicRunning,
+    unlock: async () => {
+      if (!enabled) return;
+      await ensureContext();
+      await startMusic();
+    },
+    toggle: async () => {
       enabled = !enabled;
       if (enabled) {
+        await ensureContext();
         playTone(587.33, 0, 0.14, "triangle", 0.07);
-        started = false;
-        startMusicIfReady();
+        await startMusic();
       } else {
         stopMelodyLoop();
-        started = false;
       }
       return enabled;
     },
@@ -917,7 +993,31 @@ const toggleCandles = () => {
 /* Events                                                                     */
 /* -------------------------------------------------------------------------- */
 const initEvents = () => {
-  document.addEventListener("pointerdown", () => AudioEngine.unlock(), { once: true });
+  const soundBtn = document.getElementById("btn-sound");
+  const soundIcon = document.getElementById("sound-icon");
+  const soundLabel = document.getElementById("sound-label");
+
+  const updateSoundButton = (isOn) => {
+    soundBtn.setAttribute("aria-pressed", String(isOn));
+    soundBtn.classList.toggle("is-muted", !isOn);
+    soundBtn.classList.toggle("is-active", isOn);
+    soundIcon.textContent = isOn ? "♫" : "✕";
+    soundLabel.textContent = isOn ? "Music On" : "Muted";
+  };
+
+  // Unlock/start audio safely inside the first user interaction (outside the mute button)
+  const unlockOnInteraction = async (e) => {
+    if (e.target && e.target.closest && e.target.closest("#btn-sound")) return;
+    await AudioEngine.unlock();
+    if (AudioEngine.isRunning()) {
+      document.removeEventListener("pointerdown", unlockOnInteraction);
+      document.removeEventListener("click", unlockOnInteraction);
+    }
+  };
+  document.addEventListener("pointerdown", unlockOnInteraction);
+  document.addEventListener("click", unlockOnInteraction);
+
+  updateSoundButton(AudioEngine.isEnabled());
 
   document.getElementById("btn-back").addEventListener("click", goBack);
   document.getElementById("btn-gifts").addEventListener("click", () => {
@@ -925,18 +1025,13 @@ const initEvents = () => {
     navigateTo("gifts");
   });
 
-  const soundBtn = document.getElementById("btn-sound");
-  const soundIcon = document.getElementById("sound-icon");
-  const soundLabel = document.getElementById("sound-label");
-  soundBtn.addEventListener("click", () => {
-    const isOn = AudioEngine.toggle();
-    soundBtn.setAttribute("aria-pressed", String(isOn));
-    soundIcon.textContent = isOn ? "♫" : "✕";
-    soundLabel.textContent = isOn ? "Music On" : "Muted";
+  soundBtn.addEventListener("click", async () => {
+    const isOn = await AudioEngine.toggle();
+    updateSoundButton(isOn);
   });
 
-  document.getElementById("gate-yes").addEventListener("click", () => {
-    AudioEngine.unlock();
+  document.getElementById("gate-yes").addEventListener("click", async () => {
+    await AudioEngine.unlock();
     AudioEngine.sparkle();
     spawnHearts(10);
     navigateTo("excited");
@@ -948,8 +1043,8 @@ const initEvents = () => {
     AudioEngine.boing();
     navigateTo("dare");
   });
-  gateNo.addEventListener("click", () => {
-    AudioEngine.unlock();
+  gateNo.addEventListener("click", async () => {
+    await AudioEngine.unlock();
     AudioEngine.boing();
     navigateTo("dare");
   });

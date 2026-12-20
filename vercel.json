@@ -7,7 +7,11 @@
       "destination": "/public/photos/:path*"
     },
     {
-      "source": "/((?!photos/|public/).*)",
+      "source": "/audio/:path*",
+      "destination": "/public/audio/:path*"
+    },
+    {
+      "source": "/((?!photos/|audio/|public/).*)",
       "destination": "/index.html"
     }
   ]
