@@ -7,6 +7,79 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <!-- Full-screen Passcode Lock Overlay (sessionStorage 'bday_unlocked', blocks audio until unlocked) -->
+    <div
+      class="lock-screen"
+      id="lock-screen"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lock-title"
+    >
+      <!-- White rounded top bar header -->
+      <div class="lock-topbar">
+        <span id="lock-topbar-text">✨ 🎈 SHRUSHTI JI'S BIRTHDAY SURPRISE 🎈 ✨</span>
+      </div>
+
+      <!-- Centered scrapbook lock card -->
+      <div class="lock-card" id="lock-card">
+        <div class="lock-stitch" aria-hidden="true"></div>
+
+        <!-- Taped scrapbook edges -->
+        <span class="scrap-tape tape-tl" aria-hidden="true"></span>
+        <span class="scrap-tape tape-br" aria-hidden="true"></span>
+
+        <!-- Corner red gingham ribbon bows -->
+        <div class="lock-bow lock-bow-tl" id="lock-bow-tl" aria-hidden="true"></div>
+        <div class="lock-bow lock-bow-bl" id="lock-bow-bl" aria-hidden="true"></div>
+
+        <!-- Authentic 2D anime Shin-chan holding a tiny golden key (top right) -->
+        <div class="lock-shin-guard" id="shin-lock-guard" aria-hidden="true"></div>
+
+        <h1 id="lock-title" class="display-title lock-heading">
+          <span aria-hidden="true">🔒</span> ENTER PASSCODE
+        </h1>
+        <p class="lock-subtitle">
+          Enter the 4-digit secret passcode to unlock the surprise! 🎂
+        </p>
+
+        <!-- 4 visual digit boxes -->
+        <div class="passcode-boxes" id="passcode-boxes" aria-label="4-digit passcode display">
+          <span class="digit-box is-active" data-box="0"></span>
+          <span class="digit-box" data-box="1"></span>
+          <span class="digit-box" data-box="2"></span>
+          <span class="digit-box" data-box="3"></span>
+        </div>
+
+        <p class="lock-error" id="lock-error" role="alert" aria-live="polite"></p>
+
+        <!-- Interactive numeric keypad -->
+        <div class="lock-keypad" id="lock-keypad" aria-label="Passcode keypad">
+          <button type="button" class="lkp-btn" data-key="1">1</button>
+          <button type="button" class="lkp-btn" data-key="2">2</button>
+          <button type="button" class="lkp-btn" data-key="3">3</button>
+          <button type="button" class="lkp-btn" data-key="4">4</button>
+          <button type="button" class="lkp-btn" data-key="5">5</button>
+          <button type="button" class="lkp-btn" data-key="6">6</button>
+          <button type="button" class="lkp-btn" data-key="7">7</button>
+          <button type="button" class="lkp-btn" data-key="8">8</button>
+          <button type="button" class="lkp-btn" data-key="9">9</button>
+          <button type="button" class="lkp-btn lkp-action" data-key="clear">CLEAR</button>
+          <button type="button" class="lkp-btn" data-key="0">0</button>
+          <button type="button" class="lkp-btn lkp-action" data-key="back" aria-label="Backspace">⌫</button>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg lock-unlock-btn" id="btn-lock-unlock">
+          UNLOCK 🔒
+        </button>
+
+        <p class="lock-foot-note">
+          <span aria-hidden="true">✦</span>
+          Shhh... Only for special friends! 🤫
+          <span aria-hidden="true">✦</span>
+        </p>
+      </div>
+    </div>
+
     <!-- Full-bleed edge-to-edge red-and-white gingham picnic background -->
     <div class="gingham-frame" id="gingham-frame">
       <!-- Floating hearts, sparkles & confetti overlay -->

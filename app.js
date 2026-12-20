@@ -11,6 +11,7 @@
  * =====================================================================
  */
 const CONFIG = {
+  passcode: "2112", // 4-digit secret passcode (sessionStorage 'bday_unlocked')
   name: "Shrushti Ji",
   senderName: "Your Bestie",
   cardMessage:
@@ -728,6 +729,39 @@ const SVGs = {
     `;
   },
 
+  /** Shin-chan peeking & holding a tiny golden key for the Passcode Lock card */
+  shinKeyGuard: () => `
+    <svg viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sparkles around the golden key -->
+      <path d="M168 62 L171 69 L178 72 L171 75 L168 82 L165 75 L158 72 L165 69 Z" fill="#FACC15" stroke="#A16207" stroke-width="1"/>
+      <circle cx="40" cy="48" r="4.5" fill="#F43F5E"/>
+      <g transform="translate(0, 6)">
+        ${shinLegsAndShoes({ leftRot: 6, rightRot: -6 })}
+        ${shinTorso()}
+        <!-- Left arm resting playfully on card edge -->
+        <path d="M63 116 Q44 128 54 142" fill="none" stroke="#FDE2C8" stroke-width="11" stroke-linecap="round"/>
+        <path d="M63 116 Q44 128 54 142" fill="none" stroke="#231A17" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="55" cy="144" r="8" fill="#FDE2C8" stroke="#231A17" stroke-width="2.8"/>
+        <!-- Right arm raised holding a shiny tiny golden key -->
+        <path d="M137 114 L158 96" fill="none" stroke="#FDE2C8" stroke-width="11" stroke-linecap="round"/>
+        <path d="M137 114 L158 96" fill="none" stroke="#231A17" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Tiny golden key -->
+        <g transform="translate(158, 92) rotate(-28)">
+          <circle cx="0" cy="-16" r="10" fill="#FACC15" stroke="#92400E" stroke-width="2.6"/>
+          <circle cx="0" cy="-16" r="4" fill="#FAF5EE" stroke="#92400E" stroke-width="2"/>
+          <rect x="-3" y="-6" width="6" height="24" rx="2" fill="#FACC15" stroke="#92400E" stroke-width="2.2"/>
+          <rect x="3" y="8" width="7" height="4" rx="1" fill="#FACC15" stroke="#92400E" stroke-width="1.8"/>
+          <rect x="3" y="14" width="5" height="3.5" rx="1" fill="#FACC15" stroke="#92400E" stroke-width="1.8"/>
+        </g>
+        <circle cx="158" cy="96" r="8" fill="#FDE2C8" stroke="#231A17" stroke-width="2.8"/>
+        ${shinHead({
+          mouth: `<path d="M88 87 Q102 100 116 86" fill="none" stroke="#231A17" stroke-width="3.2" stroke-linecap="round"/>`,
+          blushOpacity: 0.85,
+        })}
+      </g>
+    </svg>
+  `,
+
   /** Fallback placeholder if a photo path fails to load */
   photoFallback: (label = "PHOTO") => `
     <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
@@ -1098,8 +1132,9 @@ const initEvents = () => {
 
   AudioEngine.setListener(updateAudioUI);
 
-  // Unlock/start audio safely inside the first user interaction (outside mute button)
+  // Unlock/start audio safely inside the first user interaction (outside mute button & ONLY after passcode unlock)
   const unlockOnInteraction = async (e) => {
+    if (document.body.classList.contains("is-locked")) return;
     if (e.target && e.target.closest && e.target.closest("#btn-sound")) return;
     await AudioEngine.unlock();
     if (AudioEngine.isRunning()) {
@@ -1208,6 +1243,163 @@ const initEvents = () => {
   });
 };
 
+/* -------------------------------------------------------------------------- */
+/* Visual Passcode Lock Screen (CONFIG.passcode = "2112", sessionStorage)     */
+/* -------------------------------------------------------------------------- */
+const UNLOCK_KEY = "bday_unlocked";
+
+const initPasscodeLock = () => {
+  const overlay = document.getElementById("lock-screen");
+  const card = document.getElementById("lock-card");
+  const topbarText = document.getElementById("lock-topbar-text");
+  const errorEl = document.getElementById("lock-error");
+  const boxes = Array.from(document.querySelectorAll("#passcode-boxes .digit-box"));
+  const keypad = document.getElementById("lock-keypad");
+  const unlockBtn = document.getElementById("btn-lock-unlock");
+  const shinGuard = document.getElementById("shin-lock-guard");
+  const bowTL = document.getElementById("lock-bow-tl");
+  const bowBL = document.getElementById("lock-bow-bl");
+
+  if (!overlay || !card) return;
+
+  // Decorate card with consistent Shin-chan & red gingham bows
+  if (topbarText) {
+    topbarText.textContent = `✨ 🎈 ${CONFIG.name.toUpperCase()}'S BIRTHDAY SURPRISE 🎈 ✨`;
+  }
+  if (shinGuard) shinGuard.innerHTML = SVGs.shinKeyGuard();
+  if (bowTL) bowTL.innerHTML = SVGs.ginghamBow("locktl");
+  if (bowBL) bowBL.innerHTML = SVGs.ginghamBow("lockbl");
+
+  // Check sessionStorage on load
+  let unlocked = false;
+  try {
+    unlocked = sessionStorage.getItem(UNLOCK_KEY) === "true";
+  } catch (_) {
+    unlocked = false;
+  }
+
+  if (unlocked) {
+    document.body.classList.remove("is-locked");
+    overlay.classList.add("is-unlocked");
+    overlay.setAttribute("aria-hidden", "true");
+    return;
+  }
+
+  document.body.classList.add("is-locked");
+  let value = "";
+  let checking = false;
+
+  const renderBoxes = (isError = false) => {
+    boxes.forEach((box, idx) => {
+      const filled = idx < value.length;
+      box.textContent = filled ? "•" : "";
+      box.classList.toggle("is-filled", filled);
+      box.classList.toggle("is-active", !isError && idx === value.length && value.length < 4);
+      box.classList.toggle("is-error", isError);
+    });
+  };
+
+  const showWrongPasscode = () => {
+    errorEl.textContent = "Wrong passcode! Try again. ❌";
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate([90, 50, 90]);
+      } catch (_) {}
+    }
+    card.classList.remove("is-error-shake");
+    void card.offsetWidth;
+    card.classList.add("is-error-shake");
+    renderBoxes(true);
+    setTimeout(() => {
+      value = "";
+      renderBoxes(false);
+      checking = false;
+    }, 380);
+  };
+
+  const verifyPasscode = () => {
+    if (checking) return;
+    checking = true;
+    if (value === String(CONFIG.passcode)) {
+      errorEl.textContent = "";
+      try {
+        sessionStorage.setItem(UNLOCK_KEY, "true");
+      } catch (_) {}
+      spawnConfetti(58);
+      spawnHearts(14);
+      setTimeout(() => {
+        document.body.classList.remove("is-locked");
+        overlay.classList.add("is-unlocked");
+        overlay.setAttribute("aria-hidden", "true");
+      }, 220);
+    } else {
+      showWrongPasscode();
+    }
+  };
+
+  const handleDigit = (digit) => {
+    if (checking || overlay.classList.contains("is-unlocked")) return;
+    if (value.length >= 4) return;
+    value += digit;
+    if (errorEl.textContent) errorEl.textContent = "";
+    renderBoxes(false);
+    if (value.length === 4) {
+      setTimeout(verifyPasscode, 120);
+    }
+  };
+
+  const handleBackspace = () => {
+    if (checking || overlay.classList.contains("is-unlocked")) return;
+    value = value.slice(0, -1);
+    if (errorEl.textContent) errorEl.textContent = "";
+    renderBoxes(false);
+  };
+
+  const handleClear = () => {
+    if (checking || overlay.classList.contains("is-unlocked")) return;
+    value = "";
+    errorEl.textContent = "";
+    renderBoxes(false);
+  };
+
+  // Onscreen keypad clicks
+  if (keypad) {
+    keypad.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-key]");
+      if (!btn) return;
+      const k = btn.getAttribute("data-key");
+      if (k === "clear") handleClear();
+      else if (k === "back") handleBackspace();
+      else handleDigit(k);
+    });
+  }
+
+  // Prominent UNLOCK button
+  if (unlockBtn) {
+    unlockBtn.addEventListener("click", () => {
+      if (overlay.classList.contains("is-unlocked")) return;
+      verifyPasscode();
+    });
+  }
+
+  // Physical keyboard support (0-9, Backspace, Enter)
+  document.addEventListener("keydown", (e) => {
+    if (overlay.classList.contains("is-unlocked")) return;
+    if (e.key >= "0" && e.key <= "9") {
+      e.preventDefault();
+      handleDigit(e.key);
+    } else if (e.key === "Backspace") {
+      e.preventDefault();
+      handleBackspace();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      verifyPasscode();
+    }
+  });
+
+  renderBoxes(false);
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   renderStatic();
   renderGiftHub();
@@ -1215,4 +1407,5 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCakeUI();
   updateNavState();
   initEvents();
+  initPasscodeLock();
 });
