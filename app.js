@@ -49,7 +49,7 @@ const CONFIG = {
   ],
   finalWishText:
     "May all the good things you've been waiting for finally find you this year, Shrushti Ji!",
-  audioUrl: "/music/birthday.mp3", // Stored at public/music/birthday.mp3 (auto-falls back to Web Audio chimes if missing)
+  audioUrl: "", // Disabled by default — uses built-in Web Audio API birthday chime (zero external MP3 needed)
   giftTitles: [
     { title: "Gift 1", subtitle: "Card & Cake" },
     { title: "Gift 2", subtitle: "Memories" },
@@ -71,21 +71,42 @@ const AudioEngine = (() => {
   let noteStep = 0;
   let onStateChange = null;
 
+  // Full cheerful "Happy Birthday" music-box chime melody (C major)
+  // f = note Hz (0 = rest), d = duration in seconds, b = optional soft bass chord root
   const melody = [
-    { f: 392.0, d: 0.34 },
-    { f: 392.0, d: 0.24 },
-    { f: 440.0, d: 0.48 },
+    // Happy birthday to you
+    { f: 392.0, d: 0.34, b: 196.0 },
+    { f: 392.0, d: 0.22 },
+    { f: 440.0, d: 0.48, b: 130.81 },
     { f: 392.0, d: 0.48 },
-    { f: 523.25, d: 0.48 },
-    { f: 493.88, d: 0.85 },
-    { f: 0, d: 0.28 },
-    { f: 392.0, d: 0.34 },
-    { f: 392.0, d: 0.24 },
-    { f: 440.0, d: 0.48 },
+    { f: 523.25, d: 0.48, b: 130.81 },
+    { f: 493.88, d: 0.86, b: 196.0 },
+    { f: 0, d: 0.22 },
+    // Happy birthday to you
+    { f: 392.0, d: 0.34, b: 196.0 },
+    { f: 392.0, d: 0.22 },
+    { f: 440.0, d: 0.48, b: 196.0 },
     { f: 392.0, d: 0.48 },
-    { f: 587.33, d: 0.48 },
-    { f: 523.25, d: 0.85 },
-    { f: 0, d: 0.42 },
+    { f: 587.33, d: 0.48, b: 196.0 },
+    { f: 523.25, d: 0.86, b: 130.81 },
+    { f: 0, d: 0.22 },
+    // Happy birthday dear Shrushti Ji
+    { f: 392.0, d: 0.34, b: 130.81 },
+    { f: 392.0, d: 0.22 },
+    { f: 783.99, d: 0.48, b: 130.81 },
+    { f: 659.25, d: 0.48, b: 130.81 },
+    { f: 523.25, d: 0.46, b: 174.61 },
+    { f: 493.88, d: 0.46 },
+    { f: 440.0, d: 0.68, b: 174.61 },
+    { f: 0, d: 0.2 },
+    // Happy birthday to you!
+    { f: 698.46, d: 0.34, b: 174.61 },
+    { f: 698.46, d: 0.22 },
+    { f: 659.25, d: 0.48, b: 130.81 },
+    { f: 523.25, d: 0.48, b: 196.0 },
+    { f: 587.33, d: 0.48, b: 196.0 },
+    { f: 523.25, d: 1.05, b: 130.81 },
+    { f: 0, d: 0.55 },
   ];
 
   const notify = () => {
@@ -170,8 +191,12 @@ const AudioEngine = (() => {
       const item = melody[noteStep % melody.length];
       noteStep += 1;
       if (item.f > 0) {
-        playTone(item.f, 0, item.d * 1.15, "sine", 0.032);
-        playTone(item.f * 2, 0, item.d * 0.65, "triangle", 0.01);
+        // Clear, warm music-box birthday chime + gentle harmonic + soft bass root
+        playTone(item.f, 0, item.d * 1.25, "sine", 0.095);
+        playTone(item.f * 2, 0, item.d * 0.72, "triangle", 0.028);
+        if (item.b) {
+          playTone(item.b, 0, item.d * 1.8, "sine", 0.04);
+        }
       }
       melodyTimer = setTimeout(runNextNote, Math.round(item.d * 1000));
     };
@@ -1030,9 +1055,14 @@ const initEvents = () => {
     soundBtn.setAttribute("aria-pressed", String(enabled));
     soundBtn.classList.toggle("is-muted", !enabled);
     soundBtn.classList.toggle("is-active", enabled);
+    soundBtn.classList.toggle("is-playing", enabled && running);
     soundIcon.textContent = enabled ? "♫" : "✕";
-    soundLabel.textContent = enabled ? "Sound On" : "Muted";
-    // Show floating "Tap for Music" button whenever enabled but autoplay hasn't started yet
+    soundLabel.textContent = !enabled
+      ? "Muted"
+      : running
+      ? "Sound On"
+      : "Play Music";
+    // Show floating "Tap for Music" pill whenever enabled but chime loop hasn't started yet
     if (tapMusicBtn) {
       tapMusicBtn.hidden = !enabled || running;
     }
@@ -1070,11 +1100,13 @@ const initEvents = () => {
   });
 
   soundBtn.addEventListener("click", async () => {
-    await AudioEngine.toggle();
+    // If sound is enabled but hasn't started yet, start playing immediately on click
+    if (AudioEngine.isEnabled() && !AudioEngine.isRunning()) {
+      await AudioEngine.unlock();
+    } else {
+      await AudioEngine.toggle();
+    }
   });
-
-  // Attempt autoplay softly on load (shows floating pill if browser blocks it)
-  AudioEngine.initAutoplayAttempt();
 
   document.getElementById("gate-yes").addEventListener("click", async () => {
     await AudioEngine.unlock();

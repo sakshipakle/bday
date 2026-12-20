@@ -60,8 +60,9 @@
               aria-pressed="true"
               title="Toggle Music & SFX"
             >
+              <span class="sound-dot" aria-hidden="true"></span>
               <span id="sound-icon" aria-hidden="true">♫</span>
-              <span id="sound-label">Sound On</span>
+              <span id="sound-label">Play Music</span>
             </button>
           </div>
         </header>
@@ -370,8 +371,8 @@
       <span>Tap for Music</span>
     </button>
 
-    <!-- Real HTML audio element for background MP3 (falls back to Web Audio chimes on error) -->
-    <audio id="bg-audio" src="/music/birthday.mp3" loop preload="auto"></audio>
+    <!-- Optional empty audio element (only used if CONFIG.audioUrl is explicitly set later) -->
+    <audio id="bg-audio" loop preload="none"></audio>
 
     <!-- Polaroid lightbox preview -->
     <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo preview">

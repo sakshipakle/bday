@@ -230,8 +230,17 @@ button {
 }
 
 .sound-toggle {
-  min-width: 112px;
+  min-width: 122px;
   justify-content: center;
+}
+
+.sound-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f59e0b;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sound-toggle.is-active {
@@ -240,12 +249,28 @@ button {
   border-color: #92400e;
 }
 
+.sound-toggle.is-playing {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #15803d;
+}
+
+.sound-toggle.is-playing .sound-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.28);
+  animation: gentlePulse 1.2s ease-in-out infinite;
+}
+
 .sound-toggle.is-muted,
 .sound-toggle[aria-pressed="false"] {
   background: #f5ebe1;
   opacity: 0.78;
   color: var(--ink-muted);
   border-color: rgba(108, 87, 80, 0.45);
+}
+
+.sound-toggle.is-muted .sound-dot {
+  background: #9ca3af;
 }
 
 /* ===================================================================== */
