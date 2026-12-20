@@ -49,7 +49,7 @@ const CONFIG = {
   ],
   finalWishText:
     "May all the good things you've been waiting for finally find you this year, Shrushti Ji!",
-  audioUrl: "", // Optional MP3 override, e.g. "/audio/bgm.mp3" (stored in public/audio/bgm.mp3)
+  audioUrl: "/music/birthday.mp3", // Stored at public/music/birthday.mp3 (auto-falls back to Web Audio chimes if missing)
   giftTitles: [
     { title: "Gift 1", subtitle: "Card & Cake" },
     { title: "Gift 2", subtitle: "Memories" },
@@ -64,10 +64,12 @@ const AudioEngine = (() => {
   let ctx = null;
   let enabled = true;
   let musicRunning = false;
+  let hasInteracted = false;
   let mp3Failed = false;
   let mp3ListenerAttached = false;
   let melodyTimer = null;
   let noteStep = 0;
+  let onStateChange = null;
 
   const melody = [
     { f: 392.0, d: 0.34 },
@@ -85,6 +87,12 @@ const AudioEngine = (() => {
     { f: 523.25, d: 0.85 },
     { f: 0, d: 0.42 },
   ];
+
+  const notify = () => {
+    if (typeof onStateChange === "function") {
+      onStateChange({ enabled, running: musicRunning });
+    }
+  };
 
   const mp3El = () => document.getElementById("bg-audio");
   const getAudioUrl = () => (CONFIG.audioUrl || "").trim();
@@ -139,6 +147,7 @@ const AudioEngine = (() => {
     musicRunning = false;
     const el = mp3El();
     if (el && !el.paused) el.pause();
+    notify();
   };
 
   const startChimeLoop = async () => {
@@ -146,11 +155,12 @@ const AudioEngine = (() => {
     const audio = await ensureContext();
     if (!enabled || !audio) return;
     if (audio.state !== "running") {
-      // Wait for next user gesture if still blocked by browser autoplay policy
       musicRunning = false;
+      notify();
       return;
     }
     musicRunning = true;
+    notify();
 
     const runNextNote = () => {
       if (!enabled || shouldUseMp3()) {
@@ -173,45 +183,50 @@ const AudioEngine = (() => {
     if (mp3Failed) return;
     mp3Failed = true;
     console.warn(
-      `[Audio] Custom MP3 (${getAudioUrl()}) failed to load/play — falling back to built-in Web Audio chime loop.`,
+      `[Audio] MP3 "${getAudioUrl()}" returned 404 or failed to decode — falling back to built-in Web Audio melody loop.`,
       reason || ""
     );
     const el = mp3El();
     if (el && !el.paused) el.pause();
-    if (enabled) {
+    if (enabled && hasInteracted) {
       await startChimeLoop();
+    } else {
+      musicRunning = false;
+      notify();
     }
   };
 
-  const attachMp3ErrorListener = (el) => {
+  const attachMp3Listeners = () => {
+    const el = mp3El();
     if (mp3ListenerAttached || !el) return;
     mp3ListenerAttached = true;
     el.addEventListener("error", () => {
       if (getAudioUrl()) fallbackToChimes("Audio element error event");
     });
+    const targetSrc = getAudioUrl();
+    if (targetSrc && el.getAttribute("src") !== targetSrc) {
+      el.setAttribute("src", targetSrc);
+    }
   };
 
   const startMusic = async () => {
     if (!enabled) return;
+    attachMp3Listeners();
     if (shouldUseMp3()) {
       const el = mp3El();
       if (el) {
-        attachMp3ErrorListener(el);
-        const targetSrc = getAudioUrl();
-        if (!el.getAttribute("src") || el.getAttribute("src") !== targetSrc) {
-          el.setAttribute("src", targetSrc);
-        }
-        el.volume = 0.38;
+        el.volume = 0.42;
         el.loop = true;
         if (el.paused) {
           try {
             await el.play();
             musicRunning = true;
+            notify();
             return;
           } catch (err) {
-            // Autoplay block vs missing/invalid MP3 source
             if (err && err.name === "NotAllowedError") {
               musicRunning = false;
+              notify();
               return;
             }
             await fallbackToChimes(err);
@@ -219,6 +234,7 @@ const AudioEngine = (() => {
           }
         }
         musicRunning = true;
+        notify();
         return;
       }
     }
@@ -226,14 +242,26 @@ const AudioEngine = (() => {
   };
 
   return {
+    setListener: (fn) => {
+      onStateChange = fn;
+      notify();
+    },
     isEnabled: () => enabled,
     isRunning: () => musicRunning,
+    initAutoplayAttempt: async () => {
+      attachMp3Listeners();
+      // Gently attempt autoplay; if blocked, UI shows floating "Tap for Music" pill
+      if (!enabled) return;
+      await startMusic();
+    },
     unlock: async () => {
+      hasInteracted = true;
       if (!enabled) return;
       await ensureContext();
       await startMusic();
     },
     toggle: async () => {
+      hasInteracted = true;
       enabled = !enabled;
       if (enabled) {
         await ensureContext();
@@ -996,16 +1024,23 @@ const initEvents = () => {
   const soundBtn = document.getElementById("btn-sound");
   const soundIcon = document.getElementById("sound-icon");
   const soundLabel = document.getElementById("sound-label");
+  const tapMusicBtn = document.getElementById("btn-tap-music");
 
-  const updateSoundButton = (isOn) => {
-    soundBtn.setAttribute("aria-pressed", String(isOn));
-    soundBtn.classList.toggle("is-muted", !isOn);
-    soundBtn.classList.toggle("is-active", isOn);
-    soundIcon.textContent = isOn ? "♫" : "✕";
-    soundLabel.textContent = isOn ? "Music On" : "Muted";
+  const updateAudioUI = ({ enabled, running }) => {
+    soundBtn.setAttribute("aria-pressed", String(enabled));
+    soundBtn.classList.toggle("is-muted", !enabled);
+    soundBtn.classList.toggle("is-active", enabled);
+    soundIcon.textContent = enabled ? "♫" : "✕";
+    soundLabel.textContent = enabled ? "Sound On" : "Muted";
+    // Show floating "Tap for Music" button whenever enabled but autoplay hasn't started yet
+    if (tapMusicBtn) {
+      tapMusicBtn.hidden = !enabled || running;
+    }
   };
 
-  // Unlock/start audio safely inside the first user interaction (outside the mute button)
+  AudioEngine.setListener(updateAudioUI);
+
+  // Unlock/start audio safely inside the first user interaction (outside mute button)
   const unlockOnInteraction = async (e) => {
     if (e.target && e.target.closest && e.target.closest("#btn-sound")) return;
     await AudioEngine.unlock();
@@ -1017,7 +1052,16 @@ const initEvents = () => {
   document.addEventListener("pointerdown", unlockOnInteraction);
   document.addEventListener("click", unlockOnInteraction);
 
-  updateSoundButton(AudioEngine.isEnabled());
+  // Floating "Tap for Music" button click
+  if (tapMusicBtn) {
+    tapMusicBtn.addEventListener("click", async () => {
+      if (!AudioEngine.isEnabled()) {
+        await AudioEngine.toggle();
+      } else {
+        await AudioEngine.unlock();
+      }
+    });
+  }
 
   document.getElementById("btn-back").addEventListener("click", goBack);
   document.getElementById("btn-gifts").addEventListener("click", () => {
@@ -1026,9 +1070,11 @@ const initEvents = () => {
   });
 
   soundBtn.addEventListener("click", async () => {
-    const isOn = await AudioEngine.toggle();
-    updateSoundButton(isOn);
+    await AudioEngine.toggle();
   });
+
+  // Attempt autoplay softly on load (shows floating pill if browser blocks it)
+  AudioEngine.initAutoplayAttempt();
 
   document.getElementById("gate-yes").addEventListener("click", async () => {
     await AudioEngine.unlock();

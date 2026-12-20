@@ -1070,6 +1070,32 @@ button {
   z-index: 45;
 }
 
+/* Floating Tap for Music pill shown if browser blocks autoplay */
+.tap-music-btn {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fffdf5;
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  border: 2.5px solid #fef08a;
+  box-shadow: 0 8px 22px rgba(139, 30, 30, 0.34);
+  animation: gentlePulse 1.8s ease-in-out infinite;
+  transition: transform 0.16s ease;
+}
+
+.tap-music-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
 .fx-particle {
   position: absolute;
   will-change: transform, opacity;

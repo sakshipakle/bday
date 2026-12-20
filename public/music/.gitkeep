@@ -1,0 +1,2 @@
+# Drop your background song MP3 here as lowercase: birthday.mp3
+# It will be served at /music/birthday.mp3 on Vercel.
