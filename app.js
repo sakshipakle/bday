@@ -750,11 +750,23 @@ const populatePhoto = (container, src, alt, fallbackLabel) => {
     container.innerHTML = SVGs.photoFallback(fallbackLabel);
     return;
   }
+  const isFileProtocol = window.location.protocol === "file:";
+  const primarySrc =
+    isFileProtocol && trimmed.startsWith("/photos/")
+      ? `public${trimmed}`
+      : trimmed;
+  let triedPublicFallback = primarySrc !== trimmed;
+
   const img = document.createElement("img");
-  img.src = trimmed;
+  img.src = primarySrc;
   img.alt = alt;
   img.loading = "lazy";
   img.onerror = () => {
+    if (!triedPublicFallback && trimmed.startsWith("/photos/")) {
+      triedPublicFallback = true;
+      img.src = `public${trimmed}`;
+      return;
+    }
     container.innerHTML = SVGs.photoFallback(fallbackLabel);
   };
   container.appendChild(img);
