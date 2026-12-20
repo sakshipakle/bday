@@ -2,10 +2,12 @@
  * =====================================================================
  * SINGLE CONFIGURATION OBJECT — Edit everything right here!
  * ---------------------------------------------------------------------
- * All 6 of your uploaded photos are already wired in below!
- * If you ever host this site online or run on http://localhost, copy
- * them into `assets/photo1.jpg` ... `assets/photo6.jpg` and replace
- * each `file:///` path with `"assets/photo1.jpg"`, etc.
+ * All 6 photos are referenced via lowercase root-relative paths
+ * (`/photos/photo1.jpg` ... `/photos/photo6.jpg`) so they work reliably
+ * on Vercel (Linux case-sensitive hosting). Store the actual files in:
+ *   public/photos/photo1.jpg ... public/photos/photo6.jpg
+ * (Never put `/public/` inside the src paths — `vercel.json` maps
+ *  `/photos/*` directly to `/public/photos/*` for static hosting.)
  * =====================================================================
  */
 const CONFIG = {
@@ -15,29 +17,28 @@ const CONFIG = {
     "Wishing you endless laughter, cozy days, extra cake, and all the sweetest surprises today! You truly make every day brighter.",
   cakeWishText:
     "Close your eyes, tap the cake to blow out the candles, and make the biggest wish!",
-  // PHOTO 1 -> Gift 1A Birthday Card
-  photo1:
-    "file:///C:/Users/hp/.gemini/antigravity/brain/a539ffad-a625-4ffb-85a5-4529c7c876e6/.user_uploaded/media_1797773018878_6bd01848.jpg",
-  // PHOTO 2 – PHOTO 6 -> Gift 2 Memories Wall (array of 5)
+  // PHOTO 1 -> Gift 1A Birthday Card (stored in public/photos/photo1.jpg)
+  photo1: "/photos/photo1.jpg",
+  // PHOTO 2 – PHOTO 6 -> Gift 2 Memories Wall (lowercase paths for Vercel/Linux)
   memoryPhotos: [
     {
-      src: "file:///C:/Users/hp/.gemini/antigravity/brain/a539ffad-a625-4ffb-85a5-4529c7c876e6/.user_uploaded/media_1797773325130_56209c31.jpg",
+      src: "/photos/photo2.jpg",
       caption: "Pretty with a flower 🌸",
     },
     {
-      src: "file:///C:/Users/hp/.gemini/antigravity/brain/a539ffad-a625-4ffb-85a5-4529c7c876e6/.user_uploaded/media_1797773350952_a59ff12d.jpg",
+      src: "/photos/photo3.jpg",
       caption: "Effortlessly graceful ✨",
     },
     {
-      src: "file:///C:/Users/hp/.gemini/antigravity/brain/a539ffad-a625-4ffb-85a5-4529c7c876e6/.user_uploaded/media_1797773386840_c3c117c8.jpg",
+      src: "/photos/photo4.jpg",
       caption: "Pure party vibes 💫",
     },
     {
-      src: "file:///C:/Users/hp/.gemini/antigravity/brain/a539ffad-a625-4ffb-85a5-4529c7c876e6/.user_uploaded/media_1797773414692_d4e92a4c.jpg",
+      src: "/photos/photo5.jpg",
       caption: "Chilling in sunshine ☀️",
     },
     {
-      src: "file:///C:/Users/hp/.gemini/antigravity/brain/a539ffad-a625-4ffb-85a5-4529c7c876e6/.user_uploaded/media_1797773446090_c954a308.jpg",
+      src: "/photos/photo6.jpg",
       caption: "Always shining bright 🌿",
     },
   ],

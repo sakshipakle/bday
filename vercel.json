@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/photos/:path*",
+      "destination": "/public/photos/:path*"
+    }
+  ]
+}
