@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎈 Shrushti Ji's Birthday Surprise 🎈</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Full-bleed edge-to-edge red-and-white gingham picnic background -->
+    <div class="gingham-frame" id="gingham-frame">
+      <!-- Floating hearts, sparkles & confetti overlay -->
+      <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+      <!-- Spacious wide warm cream card canvas -->
+      <main
+        class="card-canvas"
+        id="card-canvas"
+        role="application"
+        aria-label="Shrushti Ji's Interactive Birthday Website"
+      >
+        <div class="card-stitch" aria-hidden="true"></div>
+
+        <!-- Delicate red ribbon corner doodles -->
+        <div class="ribbon-doodle ribbon-tl" id="doodle-tl" aria-hidden="true"></div>
+        <div class="ribbon-doodle ribbon-tr" id="doodle-tr" aria-hidden="true"></div>
+        <div class="ribbon-doodle ribbon-bl" id="doodle-bl" aria-hidden="true"></div>
+        <div class="ribbon-doodle ribbon-br" id="doodle-br" aria-hidden="true"></div>
+
+        <!-- Red Top Banner Bar with Peeking Shin-chan -->
+        <header class="top-banner" id="top-nav">
+          <div class="banner-left">
+            <button type="button" class="nav-btn" id="btn-back" aria-label="Go back" title="Back">
+              <span aria-hidden="true">←</span>
+              <span class="nav-label">Back</span>
+            </button>
+            <button
+              type="button"
+              class="nav-btn nav-btn-gifts"
+              id="btn-gifts"
+              aria-label="Open Gifts Hub"
+              title="Gifts Hub"
+            >
+              <span aria-hidden="true">🎁</span>
+              <span class="nav-label">Gifts Hub</span>
+            </button>
+          </div>
+
+          <div class="banner-center">
+            <span class="banner-peek-shin" id="shin-top-peek" aria-hidden="true"></span>
+            <span class="banner-title" id="banner-title">🎈 SHRUSHTI JI'S BIRTHDAY SURPRISE 🎈</span>
+          </div>
+
+          <div class="banner-right">
+            <button
+              type="button"
+              class="nav-btn sound-toggle"
+              id="btn-sound"
+              aria-label="Mute or unmute music and sound effects"
+              aria-pressed="true"
+              title="Toggle Music & SFX"
+            >
+              <span id="sound-icon" aria-hidden="true">♫</span>
+              <span id="sound-label">Music On</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic Wide Screen Stage -->
+        <div class="screen-stage" id="screen-stage">
+          <!-- ======================================================= -->
+          <!-- 1. GATE ("gate")                                         -->
+          <!-- ======================================================= -->
+          <section class="screen active" data-screen="gate" aria-labelledby="gate-title">
+            <div class="screen-inner hero-split">
+              <div class="hero-copy">
+                <div class="tiny-pill">✦ A little surprise for Shrushti Ji ✦</div>
+                <h1 id="gate-title" class="display-title display-hero">
+                  I have made something for you...
+                </h1>
+                <p class="subtitle subtitle-lg">Do you wanna see it?</p>
+
+                <div class="btn-row btn-row-left">
+                  <button type="button" class="btn btn-primary btn-lg btn-pulse" id="gate-yes">
+                    YES
+                  </button>
+                  <button type="button" class="btn btn-outline btn-lg" id="gate-no">
+                    NO
+                  </button>
+                </div>
+                <p class="micro-hint">(psst… click NO if you dare!)</p>
+              </div>
+
+              <div class="hero-visual">
+                <div class="mascot-wrap mascot-lg anim-wave" id="shin-gate" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- 2. "HOW DARE YOU!!" ("dare")                             -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="dare" aria-labelledby="dare-title">
+            <div class="screen-inner hero-split hero-split-reverse">
+              <div class="hero-copy">
+                <div class="tiny-pill pill-alert">⚠ Excuse me?! ⚠</div>
+                <h1 id="dare-title" class="display-title display-hero shake-once">
+                  HOW DARE YOU!!
+                </h1>
+                <p class="subtitle subtitle-lg">
+                  Hmph! I worked so hard on your birthday surprise! Try again right now!
+                </p>
+
+                <div class="btn-row btn-row-left">
+                  <button type="button" class="btn btn-primary btn-lg" id="btn-try-again">
+                    TRY AGAIN
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-visual">
+                <div class="mascot-wrap mascot-lg anim-tease" id="shin-dare" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- 3. "Are you really excited?" ("excited")                 -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="excited" aria-labelledby="excited-title">
+            <div class="screen-inner hero-split">
+              <div class="hero-copy">
+                <div class="tiny-pill">✦ Hehe yayyy! ✦</div>
+                <h1 id="excited-title" class="display-title display-hero">
+                  Are you really excited?
+                </h1>
+                <p class="subtitle subtitle-lg">
+                  Pick one to jump right into your birthday gifts!
+                </p>
+
+                <div class="btn-row btn-row-left">
+                  <button type="button" class="btn btn-primary btn-lg btn-pulse" data-go-gifts>
+                    YES!
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-lg" data-go-gifts>
+                    YES!! ✦
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-visual">
+                <div class="mascot-wrap mascot-lg anim-giggle" id="shin-excited" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- 4. 3-GIFT HUB ("gifts")                                  -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="gifts" aria-labelledby="gifts-title">
+            <div class="screen-inner center-stack gifts-stack">
+              <div class="gifts-header-row">
+                <div class="gifts-heading-copy">
+                  <div class="tiny-pill">✦ Three surprises waiting ✦</div>
+                  <h1 id="gifts-title" class="display-title display-xl">
+                    Each gift has something for you...
+                  </h1>
+                  <div class="click-prompt">CLICK ON A GIFT!</div>
+                </div>
+                <div class="mascot-wrap mascot-hub anim-dance" id="shin-hub" aria-hidden="true"></div>
+              </div>
+
+              <div class="gift-grid" id="gift-grid">
+                <!-- 3 animated 3D pink-red gift boxes populated by app.js -->
+              </div>
+
+              <div class="progress-caption" id="gift-progress">
+                0 of 3 gifts opened
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-secondary btn-lg btn-final-wish"
+                id="btn-final-wish"
+                hidden
+              >
+                ✦ Open Final Wish ✦
+              </button>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- 5A. GIFT 1A — BIRTHDAY CARD ("gift1-card")               -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="gift1-card" aria-labelledby="card-title">
+            <div class="screen-inner center-stack">
+              <div class="bday-card-paper">
+                <div class="card-bow-top" id="card-bow-top" aria-hidden="true"></div>
+
+                <div class="bday-split">
+                  <div class="bday-copy">
+                    <div class="script-kicker">HAPPY</div>
+                    <h1 id="card-title" class="display-title card-hero">
+                      Birthday <span id="recipient-heading">Shrushti Ji!</span>
+                    </h1>
+                    <p class="card-message" id="card-message"></p>
+                    <p class="card-from">
+                      — With warmth &amp; giggles, <span id="card-sender">Your Bestie</span>
+                    </p>
+                  </div>
+
+                  <div class="bday-media">
+                    <div class="card-photo-frame" id="card-photo-slot"></div>
+                  </div>
+                </div>
+
+                <!-- Mini peeking Shin-chan sticker -->
+                <div class="mini-sticker anim-sticker" id="shin-card-sticker" aria-hidden="true"></div>
+              </div>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn-outline" data-go-gifts>
+                  ← Gifts Hub
+                </button>
+                <button type="button" class="btn btn-primary btn-lg" id="btn-to-cake">
+                  Next →
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- 5B. GIFT 1B — CAKE & SHIN-CHAN POKE ("gift1-cake")       -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="gift1-cake" aria-labelledby="cake-title">
+            <div class="screen-inner center-stack cake-layout">
+              <div class="tiny-pill" id="cake-status-pill">✦ Close your eyes &amp; tap the cake ✦</div>
+              <h1 id="cake-title" class="display-title display-xl">MAKE A WISH</h1>
+              <p class="subtitle subtitle-lg cake-wish-text" id="cake-wish-text"></p>
+
+              <!-- Interactive multi-tiered cake + Shin-chan poking his cheek beside table -->
+              <button
+                type="button"
+                class="cake-table-stage"
+                id="cake-btn"
+                aria-label="Tap to blow out or relight the birthday cake candles"
+              >
+                <div id="shin-cake-scene"></div>
+              </button>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn-outline" id="btn-cake-back-card">
+                  ← Card
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-toggle-candles">
+                  Blow Out Candles ✦
+                </button>
+                <button type="button" class="btn btn-primary btn-lg" data-go-gifts>
+                  Next →
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- 6. GIFT 2 — MEMORIES ("gift2-memories")                  -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="gift2-memories" aria-labelledby="memories-title">
+            <div class="screen-inner center-stack memories-layout">
+              <div class="tiny-pill">✦ 5 favorite moments ✦</div>
+              <h1 id="memories-title" class="display-title display-xl">MEMORIES</h1>
+              <p class="subtitle">Click any Polaroid to see it up close.</p>
+
+              <div class="memories-stage">
+                <div class="clothesline-wide" id="clothesline-wall">
+                  <!-- Wide twine + 5 hanging Polaroids with red gingham bows -->
+                </div>
+                <!-- Shin-chan doing a happy little jig at the corner! -->
+                <div class="memories-shin anim-jig" id="shin-memories" aria-hidden="true"></div>
+              </div>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn-primary btn-lg" data-go-gifts>
+                  Next →
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- 7. GIFT 3 — HEARTFELT LETTER ("gift3-letter")            -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="gift3-letter" aria-labelledby="letter-title">
+            <div class="screen-inner center-stack letter-layout">
+              <div class="tiny-pill">✦ From the heart ✦</div>
+              <h1 id="letter-title" class="display-title display-xl">A Little Note For You</h1>
+
+              <div class="letter-scene">
+                <div class="letter-scroll">
+                  <article class="letter-sheet">
+                    <div class="letter-stamp" aria-hidden="true">♡</div>
+                    <p class="letter-greeting" id="letter-greeting">Dear Bestie...</p>
+                    <div class="letter-body" id="letter-body"></div>
+                    <p class="letter-signoff" id="letter-signoff"></p>
+                  </article>
+                </div>
+
+                <!-- Shin-chan peeking warmly from bottom corner holding a tiny love letter -->
+                <div class="letter-shin anim-peek" id="shin-letter" aria-hidden="true"></div>
+              </div>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn-outline" data-go-gifts>
+                  ← Back to Gifts
+                </button>
+                <button type="button" class="btn btn-primary btn-lg" data-go-gifts>
+                  Next →
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======================================================= -->
+          <!-- BONUS: FINAL WISH ("final-wish")                         -->
+          <!-- ======================================================= -->
+          <section class="screen" data-screen="final-wish" aria-labelledby="final-title">
+            <div class="screen-inner hero-split">
+              <div class="hero-copy">
+                <div class="tiny-pill">✦ You opened every gift! ✦</div>
+                <div class="wish-highlight-card">
+                  <div class="wish-sparkles" aria-hidden="true">✦ ♡ ✦</div>
+                  <h1 id="final-title" class="wish-heading">Happy Birthday, <span id="final-name">Shrushti Ji</span>!</h1>
+                  <p class="wish-quote" id="final-wish-quote"></p>
+                </div>
+
+                <div class="btn-row btn-row-left">
+                  <button type="button" class="btn btn-outline" data-go-gifts>
+                    ← Gifts Hub
+                  </button>
+                  <button type="button" class="btn btn-primary btn-lg" id="btn-replay">
+                    Replay ↻
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-visual">
+                <div class="mascot-wrap mascot-lg anim-dance" id="shin-final" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="card-footer">
+          <span class="footer-heart" aria-hidden="true">♡</span>
+          <span id="footer-text">Happy Birthday, Shrushti Ji • Made with lots of warmth</span>
+          <span class="footer-heart" aria-hidden="true">♡</span>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Optional custom MP3 audio element -->
+    <audio id="bg-audio" loop preload="none"></audio>
+
+    <!-- Polaroid lightbox preview -->
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo preview">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">
+        ×
+      </button>
+      <div class="lightbox-polaroid" id="lightbox-content"></div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
