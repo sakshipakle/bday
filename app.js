@@ -11,7 +11,6 @@
  * =====================================================================
  */
 const CONFIG = {
-  passcode: "2112", // 4-digit passcode lock screen (stored in sessionStorage only)
   name: "Shrushti Ji",
   senderName: "Your Bestie",
   cardMessage:
@@ -44,17 +43,12 @@ const CONFIG = {
     },
   ],
   letterText: [
-    "Happy Birthday, Shrushti Ji! ❤️🌸",
-    "You know, some people just have this beautiful presence that makes the world feel a little more special, and honestly, you're one of them.",
-    "I don't know if I say it enough, but there's something genuinely beautiful about you. Your smile, your little quirks, the way you are, and even those moments when you don't realise how special you are to someone.",
-    "On your special day, I wish I could gift you all the happiness in the world, take away every little worry that troubles your heart, and give you a thousand reasons to smile.",
-    "I hope life becomes kinder to you, your dreams find their way to reality, and your heart always finds the peace it deserves.",
-    "And a little selfish wish from my side: I hope I get to see that beautiful smile of yours more often, because there's something about it that makes my day a little better. ❤️",
-    "May you always feel loved, cherished and appreciated, not just today but every single day.",
-    "Happy Birthday, Shrushti Ji. Keep being the beautiful person you are. You deserve a love as beautiful as your heart. ❤️✨",
+    "Thank you for turning ordinary days into inside jokes, late-night talks, and memories I never want to forget.",
+    "You bring so much warmth, laughter, and playful chaos into every room. I’m genuinely so lucky to have you in my corner.",
+    "Today is all about celebrating you, Shrushti Ji — so eat the extra slice of cake, laugh loudly, and smile knowing how deeply you’re appreciated.",
   ],
   finalWishText:
-    "Happy Birthday, Shrushti Ji. Keep being the beautiful person you are. You deserve a love as beautiful as your heart. ❤️✨",
+    "May all the good things you've been waiting for finally find you this year, Shrushti Ji!",
   audioUrl: "", // Disabled by default — uses built-in Web Audio API birthday chime (zero external MP3 needed)
   giftTitles: [
     { title: "Gift 1", subtitle: "Card & Cake" },
@@ -851,15 +845,13 @@ const renderStatic = () => {
   );
 
   // Heartfelt letter
+  document.getElementById("letter-greeting").textContent = "Dear Bestie...";
+  const bodyEl = document.getElementById("letter-body");
+  bodyEl.innerHTML = "";
   const paragraphs = Array.isArray(CONFIG.letterText)
     ? CONFIG.letterText
     : String(CONFIG.letterText).split(/\n\s*\n/);
-  const greetingEl = document.getElementById("letter-greeting");
-  const bodyEl = document.getElementById("letter-body");
-  bodyEl.innerHTML = "";
-  const [firstLine, ...restLines] = paragraphs;
-  greetingEl.textContent = firstLine || "Dear Bestie...";
-  restLines.forEach((txt) => {
+  paragraphs.forEach((txt) => {
     const p = document.createElement("p");
     p.textContent = txt;
     bodyEl.appendChild(p);
@@ -1078,9 +1070,8 @@ const initEvents = () => {
 
   AudioEngine.setListener(updateAudioUI);
 
-  // Unlock/start audio safely inside the first user interaction (outside mute button & ONLY after passcode unlock)
+  // Unlock/start audio safely inside the first user interaction (outside mute button)
   const unlockOnInteraction = async (e) => {
-    if (document.body.classList.contains("is-locked")) return;
     if (e.target && e.target.closest && e.target.closest("#btn-sound")) return;
     await AudioEngine.unlock();
     if (AudioEngine.isRunning()) {
@@ -1189,94 +1180,6 @@ const initEvents = () => {
   });
 };
 
-/* -------------------------------------------------------------------------- */
-/* Passcode Lock Screen (CONFIG.passcode = "2112", sessionStorage only)       */
-/* -------------------------------------------------------------------------- */
-const PASSCODE_SESSION_KEY = "bday_passcode_unlocked";
-
-const initPasscodeLock = () => {
-  const overlay = document.getElementById("passcode-overlay");
-  const card = document.getElementById("passcode-card");
-  const form = document.getElementById("passcode-form");
-  const input = document.getElementById("passcode-input");
-  const errorEl = document.getElementById("passcode-error");
-  const keypad = document.getElementById("passcode-keypad");
-  const guardEl = document.getElementById("shin-lock-guard");
-
-  if (!overlay || !form || !input) return;
-
-  if (guardEl) {
-    guardEl.innerHTML = SVGs.shinWave();
-  }
-
-  let alreadyUnlocked = false;
-  try {
-    alreadyUnlocked = sessionStorage.getItem(PASSCODE_SESSION_KEY) === "1";
-  } catch (_) {
-    alreadyUnlocked = false;
-  }
-
-  if (alreadyUnlocked) {
-    document.body.classList.remove("is-locked");
-    overlay.classList.add("is-unlocked");
-    overlay.setAttribute("aria-hidden", "true");
-    return;
-  }
-
-  document.body.classList.add("is-locked");
-  setTimeout(() => input.focus(), 120);
-
-  // Enforce digits-only up to 4 characters
-  input.addEventListener("input", () => {
-    input.value = input.value.replace(/\D/g, "").slice(0, 4);
-    if (errorEl.textContent) errorEl.textContent = "";
-  });
-
-  // Optional clickable keypad
-  if (keypad) {
-    keypad.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-kp]");
-      if (!btn) return;
-      const key = btn.getAttribute("data-kp");
-      if (key === "clear") {
-        input.value = "";
-      } else if (key === "back") {
-        input.value = input.value.slice(0, -1);
-      } else if (input.value.length < 4) {
-        input.value += key;
-      }
-      if (errorEl.textContent) errorEl.textContent = "";
-      input.focus();
-    });
-  }
-
-  const triggerWrong = () => {
-    errorEl.textContent = "Wrong passcode! Try again.";
-    input.value = "";
-    card.classList.remove("is-shaking");
-    // Force reflow so repeat wrong attempts always replay shake
-    void card.offsetWidth;
-    card.classList.add("is-shaking");
-    input.focus();
-  };
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const entered = input.value.trim();
-    if (entered === String(CONFIG.passcode)) {
-      try {
-        sessionStorage.setItem(PASSCODE_SESSION_KEY, "1");
-      } catch (_) {}
-      errorEl.textContent = "";
-      document.body.classList.remove("is-locked");
-      overlay.classList.add("is-unlocked");
-      overlay.setAttribute("aria-hidden", "true");
-    } else {
-      triggerWrong();
-    }
-  });
-};
-
 document.addEventListener("DOMContentLoaded", () => {
   renderStatic();
   renderGiftHub();
@@ -1284,5 +1187,4 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCakeUI();
   updateNavState();
   initEvents();
-  initPasscodeLock();
 });

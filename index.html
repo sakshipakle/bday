@@ -7,64 +7,6 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <!-- Passcode Lock Screen (sessionStorage only, blocks audio until unlocked) -->
-    <div
-      class="passcode-overlay"
-      id="passcode-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="passcode-title"
-    >
-      <div class="passcode-card" id="passcode-card">
-        <div class="passcode-stitch" aria-hidden="true"></div>
-
-        <!-- 2D anime Shin-chan guarding/peeking above the lock card -->
-        <div class="passcode-shin" id="shin-lock-guard" aria-hidden="true"></div>
-
-        <div class="tiny-pill">🔒 Secret Surprise</div>
-        <h1 id="passcode-title" class="display-title passcode-title">
-          Enter Passcode
-        </h1>
-        <p class="passcode-subtitle">Hint: A very special 4-digit date ✨</p>
-
-        <form id="passcode-form" class="passcode-form" autocomplete="off">
-          <input
-            type="password"
-            id="passcode-input"
-            class="passcode-input"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            maxlength="4"
-            placeholder="••••"
-            aria-label="4-digit passcode"
-            autocomplete="off"
-          />
-
-          <p class="passcode-error" id="passcode-error" role="alert" aria-live="polite"></p>
-
-          <!-- Optional clickable digit keypad -->
-          <div class="passcode-keypad" id="passcode-keypad" aria-label="Passcode number pad">
-            <button type="button" class="kp-btn" data-kp="1">1</button>
-            <button type="button" class="kp-btn" data-kp="2">2</button>
-            <button type="button" class="kp-btn" data-kp="3">3</button>
-            <button type="button" class="kp-btn" data-kp="4">4</button>
-            <button type="button" class="kp-btn" data-kp="5">5</button>
-            <button type="button" class="kp-btn" data-kp="6">6</button>
-            <button type="button" class="kp-btn" data-kp="7">7</button>
-            <button type="button" class="kp-btn" data-kp="8">8</button>
-            <button type="button" class="kp-btn" data-kp="9">9</button>
-            <button type="button" class="kp-btn kp-action" data-kp="clear" aria-label="Clear">C</button>
-            <button type="button" class="kp-btn" data-kp="0">0</button>
-            <button type="button" class="kp-btn kp-action" data-kp="back" aria-label="Backspace">⌫</button>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-lg passcode-submit" id="btn-unlock">
-            Unlock ✦
-          </button>
-        </form>
-      </div>
-    </div>
-
     <!-- Full-bleed edge-to-edge red-and-white gingham picnic background -->
     <div class="gingham-frame" id="gingham-frame">
       <!-- Floating hearts, sparkles & confetti overlay -->
