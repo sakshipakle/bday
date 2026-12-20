@@ -44,12 +44,17 @@ const CONFIG = {
     },
   ],
   letterText: [
-    "Thank you for turning ordinary days into inside jokes, late-night talks, and memories I never want to forget.",
-    "You bring so much warmth, laughter, and playful chaos into every room. I’m genuinely so lucky to have you in my corner.",
-    "Today is all about celebrating you, Shrushti Ji — so eat the extra slice of cake, laugh loudly, and smile knowing how deeply you’re appreciated.",
+    "Happy Birthday, Shrushti Ji! ❤️🌸",
+    "You know, some people just have this beautiful presence that makes the world feel a little more special, and honestly, you're one of them.",
+    "I don't know if I say it enough, but there's something genuinely beautiful about you. Your smile, your little quirks, the way you are, and even those moments when you don't realise how special you are to someone.",
+    "On your special day, I wish I could gift you all the happiness in the world, take away every little worry that troubles your heart, and give you a thousand reasons to smile.",
+    "I hope life becomes kinder to you, your dreams find their way to reality, and your heart always finds the peace it deserves.",
+    "And a little selfish wish from my side: I hope I get to see that beautiful smile of yours more often, because there's something about it that makes my day a little better. ❤️",
+    "May you always feel loved, cherished and appreciated, not just today but every single day.",
+    "Happy Birthday, Shrushti Ji. Keep being the beautiful person you are. You deserve a love as beautiful as your heart. ❤️✨",
   ],
   finalWishText:
-    "May all the good things you've been waiting for finally find you this year, Shrushti Ji!",
+    "Happy Birthday, Shrushti Ji. Keep being the beautiful person you are. You deserve a love as beautiful as your heart. ❤️✨",
   audioUrl: "", // Disabled by default — uses built-in Web Audio API birthday chime (zero external MP3 needed)
   giftTitles: [
     { title: "Gift 1", subtitle: "Card & Cake" },
@@ -846,13 +851,15 @@ const renderStatic = () => {
   );
 
   // Heartfelt letter
-  document.getElementById("letter-greeting").textContent = "Dear Bestie...";
-  const bodyEl = document.getElementById("letter-body");
-  bodyEl.innerHTML = "";
   const paragraphs = Array.isArray(CONFIG.letterText)
     ? CONFIG.letterText
     : String(CONFIG.letterText).split(/\n\s*\n/);
-  paragraphs.forEach((txt) => {
+  const greetingEl = document.getElementById("letter-greeting");
+  const bodyEl = document.getElementById("letter-body");
+  bodyEl.innerHTML = "";
+  const [firstLine, ...restLines] = paragraphs;
+  greetingEl.textContent = firstLine || "Dear Bestie...";
+  restLines.forEach((txt) => {
     const p = document.createElement("p");
     p.textContent = txt;
     bodyEl.appendChild(p);
