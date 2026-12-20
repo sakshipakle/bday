@@ -11,6 +11,7 @@
  * =====================================================================
  */
 const CONFIG = {
+  passcode: "2112", // 4-digit passcode lock screen (stored in sessionStorage only)
   name: "Shrushti Ji",
   senderName: "Your Bestie",
   cardMessage:
@@ -1070,8 +1071,9 @@ const initEvents = () => {
 
   AudioEngine.setListener(updateAudioUI);
 
-  // Unlock/start audio safely inside the first user interaction (outside mute button)
+  // Unlock/start audio safely inside the first user interaction (outside mute button & ONLY after passcode unlock)
   const unlockOnInteraction = async (e) => {
+    if (document.body.classList.contains("is-locked")) return;
     if (e.target && e.target.closest && e.target.closest("#btn-sound")) return;
     await AudioEngine.unlock();
     if (AudioEngine.isRunning()) {
@@ -1180,6 +1182,94 @@ const initEvents = () => {
   });
 };
 
+/* -------------------------------------------------------------------------- */
+/* Passcode Lock Screen (CONFIG.passcode = "2112", sessionStorage only)       */
+/* -------------------------------------------------------------------------- */
+const PASSCODE_SESSION_KEY = "bday_passcode_unlocked";
+
+const initPasscodeLock = () => {
+  const overlay = document.getElementById("passcode-overlay");
+  const card = document.getElementById("passcode-card");
+  const form = document.getElementById("passcode-form");
+  const input = document.getElementById("passcode-input");
+  const errorEl = document.getElementById("passcode-error");
+  const keypad = document.getElementById("passcode-keypad");
+  const guardEl = document.getElementById("shin-lock-guard");
+
+  if (!overlay || !form || !input) return;
+
+  if (guardEl) {
+    guardEl.innerHTML = SVGs.shinWave();
+  }
+
+  let alreadyUnlocked = false;
+  try {
+    alreadyUnlocked = sessionStorage.getItem(PASSCODE_SESSION_KEY) === "1";
+  } catch (_) {
+    alreadyUnlocked = false;
+  }
+
+  if (alreadyUnlocked) {
+    document.body.classList.remove("is-locked");
+    overlay.classList.add("is-unlocked");
+    overlay.setAttribute("aria-hidden", "true");
+    return;
+  }
+
+  document.body.classList.add("is-locked");
+  setTimeout(() => input.focus(), 120);
+
+  // Enforce digits-only up to 4 characters
+  input.addEventListener("input", () => {
+    input.value = input.value.replace(/\D/g, "").slice(0, 4);
+    if (errorEl.textContent) errorEl.textContent = "";
+  });
+
+  // Optional clickable keypad
+  if (keypad) {
+    keypad.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-kp]");
+      if (!btn) return;
+      const key = btn.getAttribute("data-kp");
+      if (key === "clear") {
+        input.value = "";
+      } else if (key === "back") {
+        input.value = input.value.slice(0, -1);
+      } else if (input.value.length < 4) {
+        input.value += key;
+      }
+      if (errorEl.textContent) errorEl.textContent = "";
+      input.focus();
+    });
+  }
+
+  const triggerWrong = () => {
+    errorEl.textContent = "Wrong passcode! Try again.";
+    input.value = "";
+    card.classList.remove("is-shaking");
+    // Force reflow so repeat wrong attempts always replay shake
+    void card.offsetWidth;
+    card.classList.add("is-shaking");
+    input.focus();
+  };
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const entered = input.value.trim();
+    if (entered === String(CONFIG.passcode)) {
+      try {
+        sessionStorage.setItem(PASSCODE_SESSION_KEY, "1");
+      } catch (_) {}
+      errorEl.textContent = "";
+      document.body.classList.remove("is-locked");
+      overlay.classList.add("is-unlocked");
+      overlay.setAttribute("aria-hidden", "true");
+    } else {
+      triggerWrong();
+    }
+  });
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   renderStatic();
   renderGiftHub();
@@ -1187,4 +1277,5 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCakeUI();
   updateNavState();
   initEvents();
+  initPasscodeLock();
 });
