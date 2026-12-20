@@ -1007,8 +1007,16 @@ button {
 
 .wish-quote {
   font-family: var(--font-script);
-  font-size: clamp(18px, 1.6vw, 24px);
-  line-height: 1.56;
+  font-size: clamp(15.5px, 1.28vw, 19px);
+  line-height: 1.62;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(254, 240, 138, 0.55) transparent;
 }
 
 /* ===================================================================== */

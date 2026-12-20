@@ -47,8 +47,15 @@ const CONFIG = {
     "You bring so much warmth, laughter, and playful chaos into every room. I’m genuinely so lucky to have you in my corner.",
     "Today is all about celebrating you, Shrushti Ji — so eat the extra slice of cake, laugh loudly, and smile knowing how deeply you’re appreciated.",
   ],
-  finalWishText:
-    "May all the good things you've been waiting for finally find you this year, Shrushti Ji!",
+  finalWishText: [
+    "You know, some people just have this beautiful presence that makes the world feel a little more special, and honestly, you're one of them.",
+    "I don't know if I say it enough, but there's something genuinely beautiful about you. Your smile, your little quirks, the way you are, and even those moments when you don't realise how special you are to someone.",
+    "On your special day, I wish I could gift you all the happiness in the world, take away every little worry that troubles your heart, and give you a thousand reasons to smile.",
+    "I hope life becomes kinder to you, your dreams find their way to reality, and your heart always finds the peace it deserves.",
+    "And a little selfish wish from my side: I hope I get to see that beautiful smile of yours more often, because there's something about it that makes my day a little better. ❤️",
+    "May you always feel loved, cherished and appreciated, not just today but every single day.",
+    "Happy Birthday, Shrushti Ji. Keep being the beautiful person you are. You deserve a love as beautiful as your heart. ❤️✨",
+  ],
   audioUrl: "", // Disabled by default — uses built-in Web Audio API birthday chime (zero external MP3 needed)
   giftTitles: [
     { title: "Gift 1", subtitle: "Card & Cake" },
@@ -844,7 +851,16 @@ const renderStatic = () => {
   document.getElementById("card-sender").textContent = CONFIG.senderName;
   document.getElementById("cake-wish-text").textContent = CONFIG.cakeWishText;
   document.getElementById("final-name").textContent = CONFIG.name;
-  document.getElementById("final-wish-quote").textContent = CONFIG.finalWishText;
+  const finalWishEl = document.getElementById("final-wish-quote");
+  finalWishEl.innerHTML = "";
+  const finalParagraphs = Array.isArray(CONFIG.finalWishText)
+    ? CONFIG.finalWishText
+    : String(CONFIG.finalWishText).split(/\n\s*\n/);
+  finalParagraphs.forEach((txt) => {
+    const p = document.createElement("p");
+    p.textContent = txt;
+    finalWishEl.appendChild(p);
+  });
   document.getElementById("footer-text").textContent = `Happy Birthday, ${CONFIG.name} • From ${CONFIG.senderName}`;
   document.title = `🎈 ${CONFIG.name}'s Birthday Surprise 🎈`;
 
